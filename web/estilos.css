@@ -137,8 +137,9 @@ lista-tareas{display:block}
 .cg-val{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 @media(max-width:560px){
-  .cg-fila{grid-template-columns:110px 1fr;gap:9px}
-  .cg-val{grid-column:2;text-align:left}
+  .cg-fila{grid-template-columns:1fr;gap:5px;margin-bottom:14px}
+  .cg-mat{white-space:normal;overflow:visible}
+  .cg-val{text-align:left}
 }
 
 /* --- Accesibilidad: foco visible consistente --- */
@@ -214,4 +215,31 @@ lista-tareas{display:block}
   .panel-doble{grid-template-columns:1fr}
   .nav{margin:0}
   .top-in{flex-wrap:wrap;height:auto;padding:12px 24px;gap:12px}
+}
+
+/* --- Calendario responsive (móvil tipo agenda) --- */
+.cal-dots{display:none;gap:3px;flex-wrap:wrap;justify-content:center}
+.cal-dot{width:6px;height:6px;border-radius:50%}
+.cal-cell.sel{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.cal-detalle{display:none}
+@media(max-width:640px){
+  .wrap{padding:0 14px}
+  .cal-top{flex-wrap:wrap}
+  .cal-titulo{font-size:19px;order:-1;flex-basis:100%;margin-bottom:4px}
+  .cal-grid{gap:5px}
+  .cal-dow{gap:5px}
+  .cal-dow span{font-size:11px}
+  .cal-cell{min-height:46px;padding:6px 3px;border-radius:9px;gap:4px;align-items:center;justify-content:flex-start;cursor:pointer}
+  .cal-cell.vacia{min-height:0}
+  .cal-num{font-size:12px}
+  .cal-items{display:none}
+  .cal-dots{display:flex}
+  .cal-nota{display:none}
+  .cal-detalle{display:block;margin-top:20px}
+  .cd-tit{font-family:var(--f-disp);font-size:16px;font-weight:600;margin:0 0 12px;color:var(--ink)}
+  .cd-fila{display:flex;align-items:center;gap:10px;padding:12px 13px;background:var(--surface);border:1px solid var(--line);border-radius:11px;margin-bottom:8px}
+  .cd-pin{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .cd-nom{font-size:14px;color:var(--ink);font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cd-mat{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;color:var(--mat-ink);background:var(--mat-bg);white-space:nowrap;flex-shrink:0}
+  .cal-cell[data-iso]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 }

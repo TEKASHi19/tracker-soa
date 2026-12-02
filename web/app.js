@@ -2,7 +2,7 @@
 const API='/api/tareas';
 const lista=document.querySelector('lista-tareas');
 const form=document.querySelector('form-tarea');
-let cache=[], materiaSel=null, vista='tareas', calMes=null;
+let cache=[], materiaSel=null, vista='tareas', calMes=null, diaSel=null;
 
 async function cargar(){
   const r=await fetch(API+'/priorizadas');
@@ -79,11 +79,11 @@ function pintarCalendario(){
   if(!calMes){ const h=new Date(); calMes=new Date(h.getFullYear(),h.getMonth(),1); }
   const y=calMes.getFullYear(), m=calMes.getMonth();
   document.getElementById('cal-titulo').textContent=MESES[m][0].toUpperCase()+MESES[m].slice(1)+' '+y;
-  // agrupar tareas por fecha ISO
   const porDia={};
   cache.forEach(t=>{ const iso=fechaDeTarea(t); (porDia[iso]=porDia[iso]||[]).push(t); });
+  window._calPorDia=porDia;
   const primero=new Date(y,m,1);
-  let offset=(primero.getDay()+6)%7; // lunes=0
+  let offset=(primero.getDay()+6)%7;
   const diasMes=new Date(y,m+1,0).getDate();
   const hoyISO=window.Fechas.hoyISO();
   const grid=document.getElementById('cal-grid');
@@ -92,17 +92,38 @@ function pintarCalendario(){
   for(let d=1;d<=diasMes;d++){
     const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const tareas=(porDia[iso]||[]).sort((a,b)=>b.puntaje-a.puntaje);
-    const esHoy=iso===hoyISO;
-    html+=`<div class="cal-cell${esHoy?' hoy':''}">
+    const esHoy=iso===hoyISO, sel=iso===diaSel;
+    const chips=tareas.slice(0,3).map(t=>{ const c=window.colorMateria(t.materia);
+      return `<span class="cal-chip${t.completada?' hecha':''}" style="--mat-bg:${c.bg};--mat-ink:${c.ink}" title="${esc(t.nombre)} · ${esc(t.materia)}">${esc(t.nombre)}</span>`; }).join('')
+      + (tareas.length>3?`<span class="cal-mas">+${tareas.length-3} más</span>`:'');
+    const dots=tareas.slice(0,4).map(t=>{ const c=window.colorMateria(t.materia); return `<span class="cal-dot" style="background:${c.pin}"></span>`; }).join('');
+    const cls='cal-cell'+(esHoy?' hoy':'')+(sel?' sel':'')+(tareas.length?' tiene':'');
+    html+=`<div class="${cls}" data-iso="${iso}" role="button" tabindex="0" aria-label="${d}, ${tareas.length} tareas">
       <span class="cal-num">${d}</span>
-      <div class="cal-items">`+
-      tareas.slice(0,3).map(t=>{ const c=window.colorMateria(t.materia);
-        return `<span class="cal-chip${t.completada?' hecha':''}" style="--mat-bg:${c.bg};--mat-ink:${c.ink}" title="${esc(t.nombre)} · ${esc(t.materia)}">${esc(t.nombre)}</span>`;
-      }).join('')+
-      (tareas.length>3?`<span class="cal-mas">+${tareas.length-3} más</span>`:'')+
-      `</div></div>`;
+      <div class="cal-items">${chips}</div>
+      <div class="cal-dots">${dots}</div>
+    </div>`;
   }
   grid.innerHTML=html;
+  const prefijo=`${y}-${String(m+1).padStart(2,'0')}`;
+  let detIso = (diaSel && diaSel.startsWith(prefijo)) ? diaSel : (hoyISO.startsWith(prefijo) ? hoyISO : `${prefijo}-01`);
+  pintarDetalleDia(detIso);
+}
+function pintarDetalleDia(iso){
+  const el=document.getElementById('cal-detalle'); if(!el) return;
+  const porDia=window._calPorDia||{};
+  const tareas=(porDia[iso]||[]).sort((a,b)=>b.puntaje-a.puntaje);
+  const f=new Date(iso+'T00:00:00');
+  const dsem=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const titulo=dsem[f.getDay()]+' '+f.getDate();
+  if(!tareas.length){ el.innerHTML=`<h3 class="cd-tit">${titulo}</h3><p class="vacio-min">Nada para este día.</p>`; return; }
+  el.innerHTML=`<h3 class="cd-tit">${titulo} · ${tareas.length} ${tareas.length===1?'tarea':'tareas'}</h3>`+
+    tareas.map(t=>{ const c=window.colorMateria(t.materia);
+      return `<div class="cd-fila"${t.completada?' style="opacity:.55"':''}>
+        <span class="cd-pin" style="background:${c.pin}"></span>
+        <span class="cd-nom">${esc(t.nombre)}</span>
+        <span class="cd-mat" style="--mat-bg:${c.bg};--mat-ink:${c.ink}">${esc(t.materia)}</span>
+      </div>`; }).join('');
 }
 
 /* ---------- PANEL ---------- */
@@ -175,7 +196,9 @@ function mostrarVista(v){
 document.getElementById('nav').addEventListener('click', e=>{ const b=e.target.closest('.nav-tab'); if(b) mostrarVista(b.dataset.vista); });
 document.getElementById('cal-prev').addEventListener('click', ()=>{ calMes.setMonth(calMes.getMonth()-1); pintarCalendario(); });
 document.getElementById('cal-next').addEventListener('click', ()=>{ calMes.setMonth(calMes.getMonth()+1); pintarCalendario(); });
-document.getElementById('cal-hoy').addEventListener('click', ()=>{ const h=new Date(); calMes=new Date(h.getFullYear(),h.getMonth(),1); pintarCalendario(); });
+document.getElementById('cal-hoy').addEventListener('click', ()=>{ const h=new Date(); calMes=new Date(h.getFullYear(),h.getMonth(),1); diaSel=window.Fechas.hoyISO(); pintarCalendario(); });
+document.getElementById('cal-grid').addEventListener('click', e=>{ const c=e.target.closest('.cal-cell'); if(c&&c.dataset.iso){ diaSel=c.dataset.iso; pintarCalendario(); } });
+document.getElementById('cal-grid').addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ const c=e.target.closest('.cal-cell'); if(c&&c.dataset.iso){ e.preventDefault(); diaSel=c.dataset.iso; pintarCalendario(); } } });
 
 /* ---------- eventos de datos ---------- */
 document.addEventListener('guardar-tarea', async e=>{
