@@ -13,6 +13,11 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-name">Tracker<span class="brand-dot">.</span>acad</span>
       </div>
+      <nav class="nav" id="nav" role="tablist" aria-label="Secciones">
+        <button class="nav-tab activa" data-vista="tareas" role="tab" aria-selected="true">Tareas</button>
+        <button class="nav-tab" data-vista="calendario" role="tab" aria-selected="false">Calendario</button>
+        <button class="nav-tab" data-vista="panel" role="tab" aria-selected="false">Panel</button>
+      </nav>
       <button id="tema" class="tema" title="Cambiar tema" aria-label="Cambiar entre tema claro y oscuro">
         <span class="tema-ico" aria-hidden="true">◗</span>
       </button>
@@ -22,56 +27,82 @@
   <main class="wrap">
     <div id="recordatorio" role="status"></div>
 
-    <section class="foco" id="foco" aria-live="polite"></section>
-
-    <section class="avance" aria-label="Avance del periodo">
-      <div class="avance-cab">
-        <span class="avance-txt">Avance del periodo</span>
-        <span class="avance-pct" id="avance-pct">0%</span>
+    <!-- ===== TAREAS ===== -->
+    <section class="vista activa" id="vista-tareas" role="tabpanel">
+      <section class="foco" id="foco" aria-live="polite"></section>
+      <div class="cols">
+        <aside class="col-form">
+          <div class="tarjeta-form">
+            <h2 class="h-sec">Nueva tarea</h2>
+            <form-tarea></form-tarea>
+          </div>
+        </aside>
+        <section class="col-lista">
+          <div class="controles">
+            <div class="buscador">
+              <span class="lupa" aria-hidden="true">⌕</span>
+              <input id="buscar" type="search" placeholder="Buscar tarea o materia" aria-label="Buscar tarea o materia">
+            </div>
+            <label class="orden">
+              <span>Ordenar</span>
+              <select id="orden" aria-label="Ordenar tareas">
+                <option value="prioridad">Prioridad</option>
+                <option value="dias">Días restantes</option>
+                <option value="peso">Peso</option>
+                <option value="materia">Materia</option>
+                <option value="nombre">Nombre</option>
+              </select>
+            </label>
+          </div>
+          <div class="filtros" id="filtros-estado" role="group" aria-label="Filtrar por estado">
+            <button class="chip activo" data-f="todas">Todas</button>
+            <button class="chip" data-f="pendientes">Pendientes</button>
+            <button class="chip" data-f="completadas">Hechas</button>
+          </div>
+          <div class="materias" id="materias" role="group" aria-label="Filtrar por materia"></div>
+          <lista-tareas></lista-tareas>
+        </section>
       </div>
-      <div class="avance-barra"><span id="avance-fill"></span></div>
-      <div class="avance-stats" id="avance-stats"></div>
     </section>
 
-    <section class="carga" id="carga" aria-label="Carga por materia"></section>
+    <!-- ===== CALENDARIO ===== -->
+    <section class="vista" id="vista-calendario" role="tabpanel" hidden>
+      <div class="cal-top">
+        <button class="cal-nav" id="cal-prev" aria-label="Mes anterior">‹</button>
+        <h2 class="cal-titulo" id="cal-titulo">—</h2>
+        <button class="cal-nav" id="cal-next" aria-label="Mes siguiente">›</button>
+        <button class="cal-hoy" id="cal-hoy">Hoy</button>
+      </div>
+      <div class="cal-dow" aria-hidden="true">
+        <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <p class="cal-nota">Las tareas aparecen en su fecha de entrega (las que usan “días” se ubican en el día calculado).</p>
+    </section>
 
-    <div class="cols">
-      <aside class="col-form">
-        <div class="tarjeta-form">
-          <h2 class="h-sec">Nueva tarea</h2>
-          <form-tarea></form-tarea>
+    <!-- ===== PANEL ===== -->
+    <section class="vista" id="vista-panel" role="tabpanel" hidden>
+      <div class="kpis" id="kpis"></div>
+      <section class="avance" aria-label="Avance del periodo">
+        <div class="avance-cab">
+          <span class="avance-txt">Avance del periodo</span>
+          <span class="avance-pct" id="avance-pct">0%</span>
         </div>
-      </aside>
-
-      <section class="col-lista">
-        <div class="controles">
-          <div class="buscador">
-            <span class="lupa" aria-hidden="true">⌕</span>
-            <input id="buscar" type="search" placeholder="Buscar tarea o materia" aria-label="Buscar tarea o materia">
-          </div>
-          <label class="orden">
-            <span>Ordenar</span>
-            <select id="orden" aria-label="Ordenar tareas">
-              <option value="prioridad">Prioridad</option>
-              <option value="dias">Días restantes</option>
-              <option value="peso">Peso</option>
-              <option value="materia">Materia</option>
-              <option value="nombre">Nombre</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="filtros" id="filtros-estado" role="group" aria-label="Filtrar por estado">
-          <button class="chip activo" data-f="todas">Todas</button>
-          <button class="chip" data-f="pendientes">Pendientes</button>
-          <button class="chip" data-f="completadas">Hechas</button>
-        </div>
-
-        <div class="materias" id="materias" role="group" aria-label="Filtrar por materia"></div>
-
-        <lista-tareas></lista-tareas>
+        <div class="avance-barra"><span id="avance-fill"></span></div>
+        <div class="avance-stats" id="avance-stats"></div>
       </section>
-    </div>
+      <div class="panel-doble">
+        <div class="card-stat">
+          <h3 class="card-stat-tit">Distribución por prioridad</h3>
+          <div id="prioridad-barras"></div>
+        </div>
+        <div class="card-stat">
+          <h3 class="card-stat-tit">Próximos vencimientos</h3>
+          <div id="proximos"></div>
+        </div>
+      </div>
+      <section class="carga" id="carga" aria-label="Carga por materia"></section>
+    </section>
   </main>
 
   <template id="tpl-form">
@@ -166,9 +197,9 @@
       .linea2{display:flex;align-items:center;gap:13px;font-family:var(--f-ui);font-size:12px;color:var(--muted);flex-wrap:wrap}
       .nivel{font-weight:600;color:var(--pri)}
       .plazo.urge{color:var(--alta);font-weight:600}
-      .sub-toggle{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;
-        display:inline-flex;align-items:center;gap:5px;padding:0}
+      .sub-toggle{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:0}
       .sub-toggle:hover{color:var(--ink)}
+      .sub-toggle:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
       .right{display:flex;align-items:center;gap:14px}
       .pts{font-family:var(--f-disp);font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1;text-align:right}
       .pts small{display:block;font-family:var(--f-ui);font-size:10px;font-weight:500;color:var(--muted);margin-top:2px}
@@ -191,14 +222,9 @@
     <div class="row">
       <div class="check" role="checkbox" tabindex="0" aria-label="Marcar tarea como hecha"><svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-9"/></svg></div>
       <div class="mid">
-        <div class="linea1">
-          <span class="nombre"></span>
-          <span class="mat"></span>
-        </div>
+        <div class="linea1"><span class="nombre"></span><span class="mat"></span></div>
         <div class="linea2">
-          <span class="nivel"></span>
-          <span class="plazo"></span>
-          <span class="peso"></span>
+          <span class="nivel"></span><span class="plazo"></span><span class="peso"></span>
           <button class="sub-toggle" hidden></button>
         </div>
       </div>

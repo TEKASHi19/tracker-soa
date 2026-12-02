@@ -8,7 +8,6 @@
   function puntaje(t){ return 0.5*urgencia(t.dias)+0.3*(t.peso/100)+0.2*(t.esfuerzo/5); }
   function diasEf(t){ const d=diasHasta(t.fechaLimite); return d==null?t.dias:d; }
   const conP=t=>{ const d=diasEf(t); return {...t,dias:d,puntaje:Number(puntaje({...t,dias:d}).toFixed(4))}; };
-
   function seed(){ return { seq:6, tareas:[
     {id:1,nombre:'Examen final Ing. Software',materia:'Ing. de Software',fechaLimite:null,dias:1,peso:40,esfuerzo:5,completada:false,subtareas:[{t:'Repasar parcial 1 y 2',done:true},{t:'Hacer acordeón',done:false},{t:'Resolver examen muestra',done:false}]},
     {id:2,nombre:'Proyecto SOA-REST',materia:'Ing. de Software',fechaLimite:null,dias:3,peso:30,esfuerzo:4,completada:false,subtareas:[{t:'Servicio REST',done:true},{t:'Front Web Components',done:true},{t:'Documento final',done:false}]},
@@ -31,23 +30,18 @@
   function limpiar(b){ return { nombre:b.nombre.trim(), materia:(b.materia||'General').trim(),
     fechaLimite:(typeof b.fechaLimite==='string'&&b.fechaLimite)?b.fechaLimite:null,
     dias:Number.isInteger(b.dias)?b.dias:7, peso:b.peso, esfuerzo:b.esfuerzo, subtareas:limpiarSubs(b.subtareas) }; }
-
   const _fetch=window.fetch?window.fetch.bind(window):null;
   window.fetch=async(url,opts={})=>{
     const u=typeof url==='string'?url:(url.url||'');
     if(!u.includes('/api/tareas')) return _fetch?_fetch(url,opts):Promise.reject('no fetch');
     const method=(opts.method||'GET').toUpperCase();
     const body=opts.body?JSON.parse(opts.body):null;
-    const d=load();
-    const m=u.match(/\/api\/tareas\/(\d+)/); const id=m?parseInt(m[1],10):null;
-
-    if(method==='GET'&&u.includes('/priorizadas'))
-      return json([...d.tareas].map(conP).sort((a,b)=>b.puntaje-a.puntaje));
+    const d=load(); const m=u.match(/\/api\/tareas\/(\d+)/); const id=m?parseInt(m[1],10):null;
+    if(method==='GET'&&u.includes('/priorizadas')) return json([...d.tareas].map(conP).sort((a,b)=>b.puntaje-a.puntaje));
     if(method==='GET'&&id!=null){ const t=d.tareas.find(x=>x.id===id); return t?json(conP(t)):json({error:'no encontrada'},404); }
     if(method==='GET') return json(d.tareas.map(conP));
-
     if(method==='POST'){ const e=validar(body); if(e.length) return json({errores:e},400);
-      const c=limpiar(body); const t={id:++d.seq,...c,completada:false}; d.tareas.push(t); save(d); return json(conP(t),201); }
+      const t={id:++d.seq,...limpiar(body),completada:false}; d.tareas.push(t); save(d); return json(conP(t),201); }
     if(method==='PUT'&&id!=null){ const e=validar(body); if(e.length) return json({errores:e},400);
       const i=d.tareas.findIndex(x=>x.id===id); if(i<0) return json({error:'no encontrada'},404);
       d.tareas[i]={...d.tareas[i],...limpiar(body),id}; save(d); return json(conP(d.tareas[i])); }
