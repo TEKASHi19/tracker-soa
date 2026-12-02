@@ -1,7 +1,8 @@
-{ "seq":5, "tareas":[
- {"id":1,"nombre":"Examen final Ing. Software","dias":1,"peso":40,"esfuerzo":5,"completada":false},
- {"id":2,"nombre":"Proyecto SOA-REST","dias":3,"peso":30,"esfuerzo":4,"completada":false},
- {"id":3,"nombre":"Tarea de algoritmos","dias":7,"peso":15,"esfuerzo":3,"completada":false},
- {"id":4,"nombre":"Lectura de métricas","dias":20,"peso":10,"esfuerzo":2,"completada":false},
- {"id":5,"nombre":"Entregar Plan de SQA","dias":0,"peso":20,"esfuerzo":2,"completada":true}
+{ "seq":6, "tareas":[
+ {"id":1,"nombre":"Examen final Ing. Software","materia":"Ing. de Software","dias":1,"peso":40,"esfuerzo":5,"completada":false},
+ {"id":2,"nombre":"Proyecto SOA-REST","materia":"Ing. de Software","dias":3,"peso":30,"esfuerzo":4,"completada":false},
+ {"id":3,"nombre":"Práctica de ordenamiento","materia":"Algoritmos","dias":7,"peso":15,"esfuerzo":3,"completada":false},
+ {"id":4,"nombre":"Normalizar base de datos","materia":"Bases de Datos","dias":5,"peso":25,"esfuerzo":4,"completada":false},
+ {"id":5,"nombre":"Lectura de métricas de calidad","materia":"Gestión de Calidad","dias":20,"peso":10,"esfuerzo":2,"completada":false},
+ {"id":6,"nombre":"Entregar Plan de SQA","materia":"Gestión de Calidad","dias":0,"peso":20,"esfuerzo":2,"completada":true}
 ] }

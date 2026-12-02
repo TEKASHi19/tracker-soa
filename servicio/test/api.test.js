@@ -8,10 +8,10 @@ let server, base;
 before(async ()=>{ await new Promise(r=>{ server=app.listen(0,()=>{ base='http://localhost:'+server.address().port; r(); }); }); });
 after(()=> server.close());
 
-test('POST crea una tarea con completada:false', async ()=>{
-  const r = await fetch(base+'/api/tareas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:'T1',dias:3,peso:50,esfuerzo:3})});
+test('POST crea una tarea con materia y completada:false', async ()=>{
+  const r = await fetch(base+'/api/tareas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:'T1',materia:'Redes',dias:3,peso:50,esfuerzo:3})});
   assert.strictEqual(r.status,201); const t=await r.json();
-  assert.strictEqual(t.completada,false); assert.ok('puntaje' in t);
+  assert.strictEqual(t.completada,false); assert.strictEqual(t.materia,'Redes'); assert.ok('puntaje' in t);
 });
 test('POST valida datos invalidos', async ()=>{
   const r = await fetch(base+'/api/tareas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:'',dias:3,peso:200,esfuerzo:9})});
