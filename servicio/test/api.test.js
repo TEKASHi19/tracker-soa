@@ -1,0 +1,42 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert');
+const os = require('os'); const path = require('path'); const fs = require('fs');
+process.env.TAREAS_DB = path.join(os.tmpdir(), 'tareas_test_'+Date.now()+'.json');
+fs.writeFileSync(process.env.TAREAS_DB, JSON.stringify({seq:0,tareas:[]}));
+const app = require('../src/app');
+let server, base;
+before(async ()=>{ await new Promise(r=>{ server=app.listen(0,()=>{ base='http://localhost:'+server.address().port; r(); }); }); });
+after(()=> server.close());
+
+test('POST crea una tarea con completada:false', async ()=>{
+  const r = await fetch(base+'/api/tareas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:'T1',dias:3,peso:50,esfuerzo:3})});
+  assert.strictEqual(r.status,201); const t=await r.json();
+  assert.strictEqual(t.completada,false); assert.ok('puntaje' in t);
+});
+test('POST valida datos invalidos', async ()=>{
+  const r = await fetch(base+'/api/tareas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:'',dias:3,peso:200,esfuerzo:9})});
+  assert.strictEqual(r.status,400);
+});
+test('GET /priorizadas devuelve ordenado por puntaje', async ()=>{
+  await fetch(base+'/api/tareas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:'Urgente',dias:0,peso:100,esfuerzo:5})});
+  const r = await fetch(base+'/api/tareas/priorizadas'); const l=await r.json();
+  assert.ok(l[0].puntaje >= l[l.length-1].puntaje);
+});
+test('PATCH marca completada', async ()=>{
+  const l = await (await fetch(base+'/api/tareas')).json();
+  const id = l[0].id;
+  const r = await fetch(base+'/api/tareas/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({completada:true})});
+  const t = await r.json(); assert.strictEqual(t.completada,true);
+});
+test('PUT edita una tarea existente', async ()=>{
+  const l = await (await fetch(base+'/api/tareas')).json();
+  const id = l[0].id;
+  const r = await fetch(base+'/api/tareas/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:'Editada',dias:5,peso:10,esfuerzo:2})});
+  const t = await r.json(); assert.strictEqual(t.nombre,'Editada');
+});
+test('DELETE elimina la tarea', async ()=>{
+  const l = await (await fetch(base+'/api/tareas')).json();
+  const id = l[0].id;
+  const r = await fetch(base+'/api/tareas/'+id,{method:'DELETE'});
+  assert.strictEqual(r.status,204);
+});

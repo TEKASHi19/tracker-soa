@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:#f1f4f9;color:#1e293b;line-height:1.5}
+
+.barra{background:#1f3864;color:#fff}
+.barra-in{max-width:880px;margin:0 auto;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:14px}
+.logo{width:42px;height:42px;background:rgba(255,255,255,.14);border-radius:11px;display:grid;place-items:center;font-size:20px;color:#f5a623}
+.marca h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.marca p{margin:2px 0 0;font-size:13px;color:#c3cde0}
+
+.resumen{display:flex;gap:10px}
+.r-item{background:rgba(255,255,255,.1);border-radius:10px;padding:8px 14px;text-align:center;min-width:64px}
+.r-num{font-size:20px;font-weight:700;line-height:1}
+.r-lbl{font-size:11px;color:#c3cde0;margin-top:3px}
+
+.contenido{max-width:880px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:20px}
+.panel{background:#fff;border:1px solid #e7ebf1;border-radius:14px;padding:20px 22px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.titulo-sec{margin:0 0 16px;font-size:15px;font-weight:700;color:#334155}
+
+.cab-lista{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.cab-lista .titulo-sec{margin:0}
+.filtros{display:flex;gap:6px;background:#f1f5f9;padding:4px;border-radius:10px}
+.chip{border:0;background:transparent;padding:6px 14px;border-radius:7px;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;font-family:inherit;transition:.15s}
+.chip:hover{color:#1e293b}
+.chip.activo{background:#fff;color:#1f3864;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+
+lista-tareas{display:block}
+.lista{display:flex;flex-direction:column;gap:11px}
+.vacio{text-align:center;padding:36px 16px;color:#94a3b8;font-size:14px}
+
+@media(max-width:620px){
+  .barra-in{flex-direction:column;align-items:flex-start}
+  form-tarea form{grid-template-columns:1fr !important}
+}

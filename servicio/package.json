@@ -1,0 +1,8 @@
+{
+  "name": "tracker-soa-servicio",
+  "version": "2.0.0",
+  "description": "Servicio REST (SOA) del Tracker Academico + front web con Web Components",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js", "test": "node --test" },
+  "dependencies": { "express": "^4.21.2" }
+}

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracker Académico</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="barra-in">
+      <div class="marca">
+        <span class="logo">◆</span>
+        <div>
+          <h1>Tracker Académico</h1>
+          <p>Prioriza tus tareas con el motor de prioridad</p>
+        </div>
+      </div>
+      <div id="resumen" class="resumen"></div>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <section class="panel">
+      <h2 class="titulo-sec">Nueva tarea</h2>
+      <form-tarea></form-tarea>
+    </section>
+
+    <section class="panel">
+      <div class="cab-lista">
+        <h2 class="titulo-sec">Mis tareas</h2>
+        <div class="filtros" id="filtros">
+          <button class="chip activo" data-f="todas">Todas</button>
+          <button class="chip" data-f="pendientes">Pendientes</button>
+          <button class="chip" data-f="completadas">Completadas</button>
+        </div>
+      </div>
+      <lista-tareas></lista-tareas>
+    </section>
+  </main>
+
+  <template id="tpl-form">
+    <style>
+      :host{display:block}
+      form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .campo{display:flex;flex-direction:column;gap:5px}
+      .campo.ancho{grid-column:1 / -1}
+      label{font-size:12px;font-weight:600;color:#475569;letter-spacing:.02em}
+      input{padding:10px 12px;border:1px solid #d7dce5;border-radius:9px;font-size:14px;font-family:inherit;background:#fff;transition:border-color .15s,box-shadow .15s}
+      input:focus{outline:none;border-color:#1f3864;box-shadow:0 0 0 3px rgba(31,56,100,.12)}
+      .pista{font-size:11px;color:#94a3b8}
+      .acciones{grid-column:1 / -1;display:flex;gap:10px;align-items:center}
+      button{padding:11px 20px;border:0;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+      .guardar{background:#1f3864;color:#fff}
+      .guardar:hover{background:#162a4d}
+      .cancelar{background:#eef1f6;color:#475569;display:none}
+      .cancelar.visible{display:inline-block}
+      :host([modo="editar"]) .guardar{background:#c2410c}
+      .error{grid-column:1/-1;color:#b91c1c;font-size:13px;min-height:16px;margin:0}
+    </style>
+    <form>
+      <div class="campo ancho">
+        <label>Nombre de la tarea</label>
+        <input name="nombre" placeholder="Ej. Entregar reporte de métricas" required>
+      </div>
+      <div class="campo">
+        <label>Días para entrega</label>
+        <input name="dias" type="number" value="7" min="0" required>
+        <span class="pista">0 = hoy. Menos días = más urgente</span>
+      </div>
+      <div class="campo">
+        <label>Peso / valor (0–100)</label>
+        <input name="peso" type="number" value="20" min="0" max="100" required>
+        <span class="pista">Cuánto cuenta para la calificación</span>
+      </div>
+      <div class="campo ancho">
+        <label>Esfuerzo (1–5)</label>
+        <input name="esfuerzo" type="number" value="3" min="1" max="5" required>
+      </div>
+      <p class="error"></p>
+      <div class="acciones">
+        <button type="submit" class="guardar">Agregar tarea</button>
+        <button type="button" class="cancelar">Cancelar</button>
+      </div>
+    </form>
+  </template>
+
+  <template id="tpl-item">
+    <style>
+      :host{display:block}
+      .tarjeta{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;
+        padding:14px 16px;border:1px solid #e7ebf1;border-left:4px solid var(--c,#94a3b8);
+        border-radius:11px;background:#fff;transition:box-shadow .15s,transform .05s}
+      .tarjeta:hover{box-shadow:0 4px 14px rgba(15,23,42,.07)}
+      :host([completada]) .tarjeta{background:#f6f8fa;opacity:.72}
+      :host([completada]) .nombre{text-decoration:line-through;color:#94a3b8}
+      .check{width:22px;height:22px;border:2px solid #cbd5e1;border-radius:7px;cursor:pointer;
+        display:grid;place-items:center;background:#fff;flex-shrink:0;transition:.15s}
+      .check:hover{border-color:#1f3864}
+      :host([completada]) .check{background:#16a34a;border-color:#16a34a}
+      .check svg{width:13px;height:13px;stroke:#fff;stroke-width:3.5;fill:none;opacity:0}
+      :host([completada]) .check svg{opacity:1}
+      .centro{min-width:0}
+      .nombre{font-size:15px;font-weight:600;color:#1e293b;margin:0 0 6px}
+      .meta{display:flex;gap:7px;flex-wrap:wrap}
+      .tag{font-size:11px;color:#64748b;background:#f1f5f9;padding:2px 8px;border-radius:20px;font-weight:500}
+      .barra-p{height:6px;background:#eef1f5;border-radius:4px;margin-top:9px;overflow:hidden;max-width:260px}
+      .barra-p span{display:block;height:100%;width:var(--w,0%);background:var(--c,#94a3b8);border-radius:4px;transition:width .3s}
+      .der{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+      .badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;color:#fff;background:var(--c,#94a3b8);letter-spacing:.02em}
+      .pts{font-size:12px;color:#94a3b8;font-variant-numeric:tabular-nums}
+      .btns{display:flex;gap:4px}
+      .ic{width:30px;height:30px;border:1px solid #e7ebf1;background:#fff;border-radius:8px;cursor:pointer;
+        display:grid;place-items:center;color:#64748b;font-size:14px;padding:0}
+      .ic:hover{background:#f1f5f9;color:#1e293b}
+      .ic.del:hover{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+    </style>
+    <div class="tarjeta">
+      <div class="check" title="Marcar completada"><svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-9"/></svg></div>
+      <div class="centro">
+        <p class="nombre"></p>
+        <div class="meta"></div>
+        <div class="barra-p"><span></span></div>
+      </div>
+      <div class="der">
+        <span class="badge"></span>
+        <span class="pts"></span>
+        <div class="btns">
+          <button class="ic edit" title="Editar">✎</button>
+          <button class="ic del" title="Eliminar">🗑</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script src="componentes/form-tarea.js"></script>
+  <script src="componentes/tarea-item.js"></script>
+  <script src="componentes/lista-tareas.js"></script>
+  <script src="mock-api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
