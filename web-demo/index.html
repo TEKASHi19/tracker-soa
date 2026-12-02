@@ -13,28 +13,29 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-name">Tracker<span class="brand-dot">.</span>acad</span>
       </div>
-      <button id="tema" class="tema" title="Cambiar tema" aria-label="Cambiar tema">
-        <span class="tema-ico">◗</span>
+      <button id="tema" class="tema" title="Cambiar tema" aria-label="Cambiar entre tema claro y oscuro">
+        <span class="tema-ico" aria-hidden="true">◗</span>
       </button>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- HERO: lo siguiente según el motor de prioridad -->
+    <div id="recordatorio" role="status"></div>
+
     <section class="foco" id="foco" aria-live="polite"></section>
 
-    <!-- progreso -->
-    <section class="avance">
+    <section class="avance" aria-label="Avance del periodo">
       <div class="avance-cab">
-        <span class="avance-txt" id="avance-txt">Avance del periodo</span>
+        <span class="avance-txt">Avance del periodo</span>
         <span class="avance-pct" id="avance-pct">0%</span>
       </div>
       <div class="avance-barra"><span id="avance-fill"></span></div>
       <div class="avance-stats" id="avance-stats"></div>
     </section>
 
+    <section class="carga" id="carga" aria-label="Carga por materia"></section>
+
     <div class="cols">
-      <!-- columna formulario -->
       <aside class="col-form">
         <div class="tarjeta-form">
           <h2 class="h-sec">Nueva tarea</h2>
@@ -42,16 +43,15 @@
         </div>
       </aside>
 
-      <!-- columna lista -->
       <section class="col-lista">
         <div class="controles">
           <div class="buscador">
             <span class="lupa" aria-hidden="true">⌕</span>
-            <input id="buscar" type="search" placeholder="Buscar tarea o materia">
+            <input id="buscar" type="search" placeholder="Buscar tarea o materia" aria-label="Buscar tarea o materia">
           </div>
           <label class="orden">
             <span>Ordenar</span>
-            <select id="orden">
+            <select id="orden" aria-label="Ordenar tareas">
               <option value="prioridad">Prioridad</option>
               <option value="dias">Días restantes</option>
               <option value="peso">Peso</option>
@@ -61,13 +61,13 @@
           </label>
         </div>
 
-        <div class="filtros" id="filtros-estado">
+        <div class="filtros" id="filtros-estado" role="group" aria-label="Filtrar por estado">
           <button class="chip activo" data-f="todas">Todas</button>
           <button class="chip" data-f="pendientes">Pendientes</button>
           <button class="chip" data-f="completadas">Hechas</button>
         </div>
 
-        <div class="materias" id="materias"></div>
+        <div class="materias" id="materias" role="group" aria-label="Filtrar por materia"></div>
 
         <lista-tareas></lista-tareas>
       </section>
@@ -84,11 +84,17 @@
       input, select{width:100%;max-width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;
         font-family:var(--f-ui);background:var(--surface-2);color:var(--ink);transition:border-color .15s,box-shadow .15s}
       input:focus, select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-ghost)}
+      input[type=date]{color-scheme:light dark}
       .fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
       .pista{font-size:11px;color:var(--muted)}
       .rango{display:flex;align-items:center;gap:10px}
       .rango input[type=range]{flex:1;accent-color:var(--brand)}
       .rango-val{font-family:var(--f-disp);font-weight:600;color:var(--ink);min-width:20px;text-align:center}
+      .subs-ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+      .subs-ul li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);
+        background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+      .subs-ul .quitar{margin-left:auto;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;padding:0 2px}
+      .subs-ul .quitar:hover{color:var(--alta)}
       .acciones{display:flex;gap:10px;margin-top:2px}
       button{padding:12px 18px;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--f-ui)}
       .guardar{background:var(--brand);color:#fff;flex:1}
@@ -100,34 +106,39 @@
     </style>
     <form>
       <div class="campo">
-        <label>Nombre de la tarea</label>
-        <input name="nombre" placeholder="Ej. Entregar reporte de métricas" required>
+        <label for="f-nombre">Nombre de la tarea</label>
+        <input id="f-nombre" name="nombre" placeholder="Ej. Entregar reporte de métricas" required>
       </div>
       <div class="campo">
-        <label>Materia</label>
-        <input name="materia" list="materias-sug" placeholder="Ej. Ing. de Software" autocomplete="off">
+        <label for="f-materia">Materia</label>
+        <input id="f-materia" name="materia" list="materias-sug" placeholder="Ej. Ing. de Software" autocomplete="off">
         <datalist id="materias-sug"></datalist>
       </div>
       <div class="fila">
         <div class="campo">
-          <label>Días para entrega</label>
-          <input name="dias" type="number" value="7" min="0" required>
-          <span class="pista">0 = hoy</span>
+          <label for="f-fecha">Fecha de entrega</label>
+          <input id="f-fecha" name="fecha" type="date">
+          <span class="pista" id="f-faltan">—</span>
         </div>
         <div class="campo">
-          <label>Peso (0–100)</label>
-          <input name="peso" type="number" value="20" min="0" max="100" required>
+          <label for="f-peso">Peso (0–100)</label>
+          <input id="f-peso" name="peso" type="number" value="20" min="0" max="100" required>
           <span class="pista">Valor en la calificación</span>
         </div>
       </div>
       <div class="campo">
-        <label>Esfuerzo</label>
+        <label for="f-esfuerzo">Esfuerzo</label>
         <div class="rango">
-          <input name="esfuerzo" type="range" min="1" max="5" value="3">
+          <input id="f-esfuerzo" name="esfuerzo" type="range" min="1" max="5" value="3" aria-describedby="esf-val">
           <span class="rango-val" id="esf-val">3</span>
         </div>
       </div>
-      <p class="error"></p>
+      <div class="campo">
+        <label for="f-paso">Pasos (opcional)</label>
+        <input id="f-paso" name="paso" placeholder="Escribe un paso y presiona Enter" autocomplete="off">
+        <ul class="subs-ul" id="subs-edit"></ul>
+      </div>
+      <p class="error" role="alert"></p>
       <div class="acciones">
         <button type="submit" class="guardar">Agregar tarea</button>
         <button type="button" class="cancelar">Cancelar</button>
@@ -139,35 +150,46 @@
     <style>
       *{box-sizing:border-box}
       :host{display:block}
-      .row{display:grid;grid-template-columns:auto 1fr auto;gap:15px;align-items:center;
-        padding:15px 2px;border-bottom:1px solid var(--line)}
-      .check{width:21px;height:21px;border:2px solid var(--line-strong);border-radius:6px;cursor:pointer;
+      .row{display:grid;grid-template-columns:auto 1fr auto;gap:15px;align-items:center;padding:15px 2px}
+      .check{width:24px;height:24px;border:2px solid var(--line-strong);border-radius:6px;cursor:pointer;
         display:grid;place-items:center;background:transparent;flex-shrink:0;transition:.15s}
       .check:hover{border-color:var(--brand)}
+      .check:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
       :host([completada]) .check{background:var(--baja);border-color:var(--baja)}
       .check svg{width:12px;height:12px;stroke:#fff;stroke-width:3.5;fill:none;opacity:0}
       :host([completada]) .check svg{opacity:1}
       .mid{min-width:0}
       .linea1{display:flex;align-items:center;gap:9px;margin-bottom:5px}
-      .nombre{font-family:var(--f-ui);font-size:15px;font-weight:600;color:var(--ink);
-        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .nombre{font-family:var(--f-ui);font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       :host([completada]) .nombre{text-decoration:line-through;color:var(--muted)}
-      .mat{font-family:var(--f-ui);font-size:11px;font-weight:600;padding:2px 9px;border-radius:6px;
-        white-space:nowrap;color:var(--mat-ink);background:var(--mat-bg)}
-      .linea2{display:flex;align-items:center;gap:13px;font-family:var(--f-ui);font-size:12px;color:var(--muted)}
-      .dot{width:6px;height:6px;border-radius:50%;background:var(--pri)}
+      .mat{font-family:var(--f-ui);font-size:11px;font-weight:600;padding:2px 9px;border-radius:6px;white-space:nowrap;color:var(--mat-ink);background:var(--mat-bg)}
+      .linea2{display:flex;align-items:center;gap:13px;font-family:var(--f-ui);font-size:12px;color:var(--muted);flex-wrap:wrap}
       .nivel{font-weight:600;color:var(--pri)}
+      .plazo.urge{color:var(--alta);font-weight:600}
+      .sub-toggle{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;
+        display:inline-flex;align-items:center;gap:5px;padding:0}
+      .sub-toggle:hover{color:var(--ink)}
       .right{display:flex;align-items:center;gap:14px}
-      .pts{font-family:var(--f-disp);font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
-      .pts small{display:block;font-family:var(--f-ui);font-size:10px;font-weight:500;color:var(--muted);text-align:right;margin-top:2px}
+      .pts{font-family:var(--f-disp);font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1;text-align:right}
+      .pts small{display:block;font-family:var(--f-ui);font-size:10px;font-weight:500;color:var(--muted);margin-top:2px}
       .btns{display:flex;gap:4px}
-      .ic{width:30px;height:30px;border:1px solid var(--line);background:transparent;border-radius:8px;cursor:pointer;
-        display:grid;place-items:center;color:var(--muted);font-size:14px;padding:0;transition:.15s}
+      .ic{width:34px;height:34px;border:1px solid var(--line);background:transparent;border-radius:8px;cursor:pointer;display:grid;place-items:center;color:var(--muted);font-size:14px;padding:0;transition:.15s}
       .ic:hover{background:var(--surface-2);color:var(--ink)}
+      .ic:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
       .ic.del:hover{color:var(--alta);border-color:var(--alta)}
+      .subs{padding:0 0 14px 36px;display:none}
+      .subs.on{display:block}
+      .subs ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+      .subs li{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink);cursor:pointer;border-radius:6px}
+      .subs li:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+      .subs li .sc{width:17px;height:17px;border:2px solid var(--line-strong);border-radius:5px;display:grid;place-items:center;flex-shrink:0}
+      .subs li.hecha .sc{background:var(--baja);border-color:var(--baja)}
+      .subs li .sc svg{width:10px;height:10px;stroke:#fff;stroke-width:3.5;fill:none;opacity:0}
+      .subs li.hecha .sc svg{opacity:1}
+      .subs li.hecha span{text-decoration:line-through;color:var(--muted)}
     </style>
     <div class="row">
-      <div class="check" title="Marcar hecha"><svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-9"/></svg></div>
+      <div class="check" role="checkbox" tabindex="0" aria-label="Marcar tarea como hecha"><svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-9"/></svg></div>
       <div class="mid">
         <div class="linea1">
           <span class="nombre"></span>
@@ -177,18 +199,21 @@
           <span class="nivel"></span>
           <span class="plazo"></span>
           <span class="peso"></span>
+          <button class="sub-toggle" hidden></button>
         </div>
       </div>
       <div class="right">
         <div class="pts"><span class="pts-num"></span><small>puntaje</small></div>
         <div class="btns">
-          <button class="ic edit" title="Editar">✎</button>
-          <button class="ic del" title="Eliminar">✕</button>
+          <button class="ic edit" title="Editar" aria-label="Editar tarea">✎</button>
+          <button class="ic del" title="Eliminar" aria-label="Eliminar tarea">✕</button>
         </div>
       </div>
     </div>
+    <div class="subs"><ul></ul></div>
   </template>
 
+  <script src="componentes/fechas.js"></script>
   <script src="componentes/materias.js"></script>
   <script src="componentes/form-tarea.js"></script>
   <script src="componentes/tarea-item.js"></script>

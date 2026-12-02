@@ -12,7 +12,7 @@
   --ink:#1b1e2b; --muted:#6c7186; --line:#e4e7f0; --line-strong:#cdd2e0;
   --brand:#3a36b0; --brand-ghost:rgba(58,54,176,.14);
   --edit:#b5531f;
-  --alta:#d14d54; --media:#c2871b; --baja:#2e8b78;
+  --alta:#c23b45; --media:#9a6410; --baja:#167259;
 }
 :root[data-theme="dark"]{
   --bg:#0f1017; --surface:#181a24; --surface-2:#1f2230;
@@ -109,3 +109,42 @@ lista-tareas{display:block}
   .col-form{position:static}
   .foco-pts{margin-left:0;width:100%;text-align:left}
 }
+
+/* --- Banner de avisos (recordatorios) --- */
+#recordatorio{margin-top:22px}
+.aviso{display:flex;align-items:center;gap:13px;background:var(--aviso-bg);border:1px solid var(--aviso-line);
+  border-radius:13px;padding:13px 17px}
+.aviso-ico{font-size:18px;flex-shrink:0}
+.aviso-txt{font-size:14px;color:var(--ink);line-height:1.4}
+.aviso-txt b{font-weight:600}
+.aviso-btn{margin-left:auto;flex-shrink:0;border:1px solid var(--aviso-line);background:var(--surface);
+  color:var(--ink);font-family:var(--f-ui);font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;cursor:pointer}
+.aviso-btn:hover{border-color:var(--media)}
+
+/* --- Gráfica de carga por materia --- */
+.carga{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:26px}
+.carga:empty{display:none}
+.carga-cab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.carga-tit{font-size:14px;font-weight:600;color:var(--ink)}
+.carga-sub{font-size:12px;color:var(--muted)}
+.carga-barras{display:flex;flex-direction:column;gap:11px}
+.cg-fila{display:grid;grid-template-columns:150px 1fr auto;gap:14px;align-items:center}
+.cg-mat{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);font-weight:500;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cg-mat .pin{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.cg-bar{height:10px;background:var(--surface-2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.cg-bar span{display:block;height:100%;border-radius:6px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.cg-val{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+@media(max-width:560px){
+  .cg-fila{grid-template-columns:110px 1fr;gap:9px}
+  .cg-val{grid-column:2;text-align:left}
+}
+
+/* --- Accesibilidad: foco visible consistente --- */
+.chip:focus-visible, .mat-chip:focus-visible, .tema:focus-visible, .aviso-btn:focus-visible,
+.buscador input:focus-visible, .orden select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* tokens de aviso por tema */
+:root{--aviso-bg:#fff7e9;--aviso-line:#f0d9a8}
+:root[data-theme="dark"]{--aviso-bg:rgba(224,165,62,.12);--aviso-line:rgba(224,165,62,.32)}

@@ -20,7 +20,9 @@ window.colorMateria = (function(){
     {bg:'rgba(138,180,70,.18)',  ink:'#aecb7a', pin:'#8ab446'},
     {bg:'rgba(210,110,190,.16)', ink:'#dd94d0', pin:'#d26ebe'}
   ];
-  function idx(s){ let h=0; s=s||'General'; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h%8; }
+  function idx(s){ s=s||'General';
+    if(window.MATERIA_IDX && (s in window.MATERIA_IDX)) return window.MATERIA_IDX[s];
+    let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h%8; }
   return function(materia){
     const oscuro = document.documentElement.getAttribute('data-theme')==='dark';
     return (oscuro?osc:paleta)[idx(materia)];

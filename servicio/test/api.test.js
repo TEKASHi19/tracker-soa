@@ -40,3 +40,16 @@ test('DELETE elimina la tarea', async ()=>{
   const r = await fetch(base+'/api/tareas/'+id,{method:'DELETE'});
   assert.strictEqual(r.status,204);
 });
+
+test('POST con fechaLimite calcula los días desde la fecha', async ()=>{
+  const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+6);
+  const iso=d.toISOString().slice(0,10);
+  const r=await fetch(base+'/api/tareas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:'Con fecha',materia:'Redes',fechaLimite:iso,peso:30,esfuerzo:3})});
+  assert.strictEqual(r.status,201); const t=await r.json();
+  assert.strictEqual(t.dias,6); assert.strictEqual(t.fechaLimite,iso);
+});
+test('PATCH actualiza subtareas', async ()=>{
+  const c=await (await fetch(base+'/api/tareas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:'Con pasos',dias:4,peso:10,esfuerzo:2,subtareas:[{t:'paso 1',done:false}]})})).json();
+  const r=await fetch(base+'/api/tareas/'+c.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({subtareas:[{t:'paso 1',done:true}]})});
+  const t=await r.json(); assert.strictEqual(t.subtareas[0].done,true);
+});
